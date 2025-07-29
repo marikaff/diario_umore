@@ -66,9 +66,6 @@ class _AddEmotionScreenState extends State<AddEmotionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
-
     return Scaffold(
       appBar: AppBar(title: const Text('Aggiungi Emozione')),
       body: SingleChildScrollView(
@@ -76,7 +73,7 @@ class _AddEmotionScreenState extends State<AddEmotionScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Come ti senti oggi?', style: textTheme.titleMedium),
+            const Text('Come ti senti oggi?', style: TextStyle(fontSize: 18)),
             const SizedBox(height: 8),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -92,17 +89,11 @@ class _AddEmotionScreenState extends State<AddEmotionScreen> {
                     children: [
                       Text(
                         mood['emoji'],
-                        style: TextStyle(
-                          fontSize: 32,
-                          color: isSelected ? colorScheme.primary : Colors.black,
-                        ),
+                        style: TextStyle(fontSize: 32, color: isSelected ? Colors.blue : Colors.black),
                       ),
                       Text(
                         mood['label'],
-                        style: TextStyle(
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                          color: isSelected ? colorScheme.primary : null,
-                        ),
+                        style: TextStyle(fontWeight: isSelected ? FontWeight.bold : FontWeight.normal),
                       ),
                     ],
                   ),
@@ -110,8 +101,7 @@ class _AddEmotionScreenState extends State<AddEmotionScreen> {
               }).toList(),
             ),
             const SizedBox(height: 24),
-            Text('Emozioni secondarie:', style: textTheme.titleSmall),
-            const SizedBox(height: 8),
+            const Text('Emozioni secondarie:', style: TextStyle(fontSize: 16)),
             Wrap(
               spacing: 8,
               children: _availableSecondaryEmotions.map((emotion) {
@@ -119,19 +109,14 @@ class _AddEmotionScreenState extends State<AddEmotionScreen> {
                 return FilterChip(
                   label: Text(emotion),
                   selected: isSelected,
-                  selectedColor: colorScheme.primary.withOpacity(0.2),
                   onSelected: (_) => _toggleSecondaryEmotion(emotion),
                 );
               }).toList(),
             ),
             const SizedBox(height: 24),
-            Text('Come hai dormito?', style: textTheme.titleSmall),
-            const SizedBox(height: 8),
-            DropdownButtonFormField<String>(
+            const Text('Come hai dormito?', style: TextStyle(fontSize: 16)),
+            DropdownButton<String>(
               value: _sleepQuality,
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
-              ),
               items: ['Bene', 'Normale', 'Male'].map((s) {
                 return DropdownMenuItem(value: s, child: Text(s));
               }).toList(),
@@ -142,8 +127,7 @@ class _AddEmotionScreenState extends State<AddEmotionScreen> {
               },
             ),
             const SizedBox(height: 24),
-            Text('Descrizione (opzionale)', style: textTheme.titleSmall),
-            const SizedBox(height: 8),
+            const Text('Descrizione (opzionale)', style: TextStyle(fontSize: 16)),
             TextField(
               controller: _descriptionController,
               decoration: const InputDecoration(
@@ -158,12 +142,6 @@ class _AddEmotionScreenState extends State<AddEmotionScreen> {
                 onPressed: _saveEmotion,
                 icon: const Icon(Icons.save),
                 label: const Text('Salva Emozione'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: colorScheme.primary,
-                  foregroundColor: colorScheme.onPrimary,
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                  textStyle: textTheme.titleMedium,
-                ),
               ),
             )
           ],

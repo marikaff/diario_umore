@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
@@ -18,84 +17,21 @@ class DiarioUmoreApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoApp(
+    return MaterialApp(
       title: 'Diario dell\'Umore',
-      theme: AppTheme.cupertinoTheme, // Usa il tema Cupertino
-      debugShowCheckedModeBanner: false,
+      theme: AppTheme.lightTheme,
       initialRoute: '/home',
       routes: {
-        '/login': (context) => CupertinoPageScaffold(
-              navigationBar: CupertinoNavigationBar(
-                middle: Text('Login'),
-              ),
-              child: SafeArea(
-                child: SingleChildScrollView(
-                  child: LoginScreen(),
-                ),
-              ),
-            ),
-        '/register': (context) => CupertinoPageScaffold(
-              navigationBar: CupertinoNavigationBar(
-                middle: Text('Registrazione'),
-              ),
-              child: SafeArea(
-                child: SingleChildScrollView(
-                  child: RegisterScreen(),
-                ),
-              ),
-            ),
-        '/home': (context) => CupertinoPageScaffold(
-              navigationBar: CupertinoNavigationBar(
-                middle: Text('Home'),
-              ),
-              child: SafeArea(
-                child: HomeScreen(),
-              ),
-            ),
-        '/diario': (context) => CupertinoPageScaffold(
-              navigationBar: CupertinoNavigationBar(
-                middle: Text('Diario'),
-              ),
-              child: SafeArea(
-                child: SingleChildScrollView(
-                  child: DiarioScreen(),
-                ),
-              ),
-            ),
-        '/calendario': (context) => CupertinoPageScaffold(
-              navigationBar: CupertinoNavigationBar(
-                middle: Text('Calendario'),
-              ),
-              child: SafeArea(
-                child: CalendarScreen(),
-              ),
-            ),
-        '/statistiche': (context) => CupertinoPageScaffold(
-              navigationBar: CupertinoNavigationBar(
-                middle: Text('Statistiche'),
-              ),
-              child: SafeArea(
-                child: SingleChildScrollView(
-                  child: StatisticsScreen(),
-                ),
-              ),
-            ),
-        '/aggiungi': (context) => CupertinoPageScaffold(
-              navigationBar: CupertinoNavigationBar(
-                middle: Text('Aggiungi Emozione'),
-                trailing: CupertinoButton(
-                  padding: EdgeInsets.zero,
-                  child: Text('Fatto'),
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ),
-              child: SafeArea(
-                child: SingleChildScrollView(
-                  child: AddEmotionScreen(),
-                ),
-              ),
-            ),
+        '/login': (context) => LoginScreen(),
+        '/register': (context) => RegisterScreen(),
+        '/home': (context) => HomeScreen(),
+        '/diario': (context) => DiarioScreen(),
+        '/calendario': (context) => CalendarScreen(),
+        '/statistiche': (context) => StatisticsScreen(),
+        '/aggiungi': (context) => AddEmotionScreen(),
       },
     );
   }
 }
+
+
