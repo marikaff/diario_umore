@@ -25,19 +25,19 @@ class _AddEmotionScreenState extends State<AddEmotionScreen> {
   ];
 
   final List<String> _availableSecondaryEmotions = [
-    'Rabbia',
-    'Ansia',
-    'Relax',
+    'Felicità',
     'Eccitazione',
-    'Paura',
-    'Sorpresa',
-    'Frustrazione',
-    'Gratitudine',
-    'Noia',
-    'Stanchezza',
-    'Stress',
+    'Relax',
+    'Sorpresa',    
+    'Gratitudine',    
+    'Noia',    
+    'Stanchezza',   
+    'Stress',   
+    'Ansia',     
+    'Paura',     
+    'Rabbia',
+    'Frustrazione',    
     'Disperazione',
-    'Felicità'
   ];
 
   void _toggleSecondaryEmotion(String emotion) {
@@ -71,19 +71,20 @@ class _AddEmotionScreenState extends State<AddEmotionScreen> {
     if (_selectedMood == null) {
       _showAlert('Seleziona uno stato d\'animo');
       return;
-    }
-
-    final entry = EmotionEntry(
-      date: DateTime.now(),
-      primaryMood: _selectedMood!,
-      secondaryEmotions: _secondaryEmotions,
-      sleepQuality: _sleepQuality,
-      description: _descriptionController.text,
-    );
-
-    Provider.of<EmotionData>(context, listen: false).addEntry(entry);
-    Navigator.pop(context);
   }
+
+  final entry = EmotionEntry(
+    date: DateTime.now(),
+    primaryMood: _selectedMood!,
+    secondaryEmotions: _secondaryEmotions,
+    sleepQuality: _sleepQuality,
+    description: _descriptionController.text,
+  );
+
+  Provider.of<EmotionData>(context, listen: false).addEntry(entry); // Modificato
+  Navigator.pop(context);
+
+}
 
   void _showSleepQualityPicker() {
     showCupertinoModalPopup(
@@ -132,8 +133,11 @@ class _AddEmotionScreenState extends State<AddEmotionScreen> {
   @override
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
-      navigationBar: const CupertinoNavigationBar( // ✅ NavigationBar qui
+      navigationBar: CupertinoNavigationBar(
         middle: Text('Aggiungi Emozione'),
+         leading: CupertinoNavigationBarBackButton(
+          onPressed: () => Navigator.of(context).pop(),
+  ),
       ),
       child: SafeArea(
         child: SingleChildScrollView(
@@ -204,7 +208,7 @@ class _AddEmotionScreenState extends State<AddEmotionScreen> {
                   onPressed: _saveEmotion,
                   child: const Text('Salva Emozione'),
                 ),
-              ),
+              )
             ],
           ),
         ),
