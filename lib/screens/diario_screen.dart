@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 
 class DiarioScreen extends StatelessWidget {
   final moodController = TextEditingController();
@@ -7,26 +7,37 @@ class DiarioScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text("Il mio umore")),
-      body: Padding(
+    return CupertinoPageScaffold(
+      navigationBar: CupertinoNavigationBar(
+        middle: Text("Il mio umore"),
+      ),
+      child: Padding(
         padding: EdgeInsets.all(20),
         child: Column(
           children: [
             Text("Come ti senti oggi?"),
-            TextField(
+            SizedBox(height: 10),
+            CupertinoTextField(
               controller: moodController,
-              decoration: InputDecoration(hintText: "Scrivi il tuo umore..."),
+              placeholder: "Scrivi il tuo umore...",
             ),
             SizedBox(height: 20),
-            ElevatedButton(
+            CupertinoButton.filled(
+              child: Text("Salva"),
               onPressed: () {
-                // Qui poi salveremo su Firebase
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text("Umore salvato!")),
+                showCupertinoDialog(
+                  context: context,
+                  builder: (context) => CupertinoAlertDialog(
+                    title: Text("Umore salvato!"),
+                    actions: [
+                      CupertinoDialogAction(
+                        child: Text("OK"),
+                        onPressed: () => Navigator.pop(context),
+                      )
+                    ],
+                  ),
                 );
               },
-              child: Text("Salva"),
             ),
           ],
         ),

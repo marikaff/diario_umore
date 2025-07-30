@@ -178,7 +178,7 @@ Win32Window::MessageHandler(HWND hwnd,
                             UINT const message,
                             WPARAM const wparam,
                             LPARAM const lparam) noexcept {
-  switch (message) {
+  CupertinoSwitch (message) {
     case WM_DESTROY:
       window_handle_ = nullptr;
       Destroy();

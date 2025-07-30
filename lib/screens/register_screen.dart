@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 
 class RegisterScreen extends StatefulWidget {
-  RegisterScreen({super.key});
+  const RegisterScreen({super.key});
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -22,122 +22,129 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   void _register() {
     if (_formKey.currentState!.validate()) {
-      // qui puoi aggiungere la logica di registrazione
       Navigator.pushReplacementNamed(context, '/home');
     }
   }
 
+  void _showGenderPicker() {
+    showCupertinoModalPopup(
+      context: context,
+      builder: (_) => Container(
+        height: 250,
+        color: CupertinoColors.systemBackground.resolveFrom(context),
+        child: CupertinoPicker(
+          backgroundColor: CupertinoColors.systemBackground.resolveFrom(context),
+          itemExtent: 32,
+          scrollController: FixedExtentScrollController(
+            initialItem: gender == null ? 0 : genders.indexOf(gender!),
+          ),
+          onSelectedItemChanged: (index) {
+            setState(() {
+              gender = genders[index];
+            });
+          },
+          children: genders.map((g) => Center(child: Text(g))).toList(),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text("Registrati")),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: TextFormField(
-                      controller: nameController,
-                      decoration: const InputDecoration(labelText: "Nome"),
-                      validator: (val) => val == null || val.isEmpty ? 'Inserisci il nome' : null,
+    return CupertinoPageScaffold(
+      navigationBar: CupertinoNavigationBar(
+        middle: const Text("Registrati"),
+      ),
+      child: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: CupertinoTextField(
+                        controller: nameController,
+                        placeholder: "Nome",
+                        padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: TextFormField(
-                      controller: surnameController,
-                      decoration: const InputDecoration(labelText: "Cognome"),
-                      validator: (val) => val == null || val.isEmpty ? 'Inserisci il cognome' : null,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: CupertinoTextField(
+                        controller: surnameController,
+                        placeholder: "Cognome",
+                        padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextFormField(
-                      controller: ageController,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: "Età"),
-                      validator: (val) {
-                        if (val == null || val.isEmpty) return 'Inserisci l\'età';
-                        final age = int.tryParse(val);
-                        if (age == null || age <= 0 || age > 120) return 'Età non valida';
-                        return null;
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: DropdownButtonFormField<String>(
-                      value: gender,
-                      hint: const Text("Sesso"),
-                      items: genders
-                          .map((g) => DropdownMenuItem(value: g, child: Text(g)))
-                          .toList(),
-                      onChanged: (val) {
-                        setState(() {
-                          gender = val;
-                        });
-                      },
-                      validator: (val) => val == null ? 'Seleziona il sesso' : null,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: emailController,
-                decoration: const InputDecoration(labelText: "Email"),
-                keyboardType: TextInputType.emailAddress,
-                validator: (val) {
-                  if (val == null || val.isEmpty) return 'Inserisci email';
-                  if (!val.contains('@')) return 'Email non valida';
-                  return null;
-                },
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: passwordController,
-                decoration: const InputDecoration(labelText: "Password"),
-                obscureText: true,
-                validator: (val) {
-                  if (val == null || val.isEmpty) return 'Inserisci password';
-                  if (val.length < 6) return 'Minimo 6 caratteri';
-                  return null;
-                },
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: confirmPasswordController,
-                decoration: const InputDecoration(labelText: "Conferma Password"),
-                obscureText: true,
-                validator: (val) {
-                  if (val == null || val.isEmpty) return 'Conferma la password';
-                  if (val != passwordController.text) return 'Le password non coincidono';
-                  return null;
-                },
-              ),
-              const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _register,
-                  child: const Text("Registrati"),
+                  ],
                 ),
-              ),
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                child: const Text("Hai già un account? Accedi"),
-              ),
-            ],
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: CupertinoTextField(
+                        controller: ageController,
+                        placeholder: "Età",
+                        keyboardType: TextInputType.number,
+                        padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: _showGenderPicker,
+                        child: AbsorbPointer(
+                          child: CupertinoTextField(
+                            placeholder: "Sesso",
+                            controller: TextEditingController(text: gender ?? ''),
+                            padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                            suffix: Icon(CupertinoIcons.chevron_down),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                CupertinoTextField(
+                  controller: emailController,
+                  placeholder: "Email",
+                  keyboardType: TextInputType.emailAddress,
+                  padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                ),
+                const SizedBox(height: 12),
+                CupertinoTextField(
+                  controller: passwordController,
+                  placeholder: "Password",
+                  obscureText: true,
+                  padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                ),
+                const SizedBox(height: 12),
+                CupertinoTextField(
+                  controller: confirmPasswordController,
+                  placeholder: "Conferma Password",
+                  obscureText: true,
+                  padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                ),
+                const SizedBox(height: 24),
+                SizedBox(
+                  width: double.infinity,
+                  child: CupertinoButton.filled(
+                    onPressed: _register,
+                    child: const Text("Registrati"),
+                  ),
+                ),
+                CupertinoButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  child: const Text("Hai già un account? Accedi"),
+                ),
+              ],
+            ),
           ),
         ),
       ),

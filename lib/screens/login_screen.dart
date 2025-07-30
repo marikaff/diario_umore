@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 
 class LoginScreen extends StatelessWidget {
   final emailController = TextEditingController();
@@ -8,35 +8,44 @@ class LoginScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text("Login")),
-      body: Padding(
-        padding: EdgeInsets.all(20),
-        child: Column(
-          children: [
-            TextField(
-              controller: emailController,
-              decoration: InputDecoration(labelText: "Email"),
-            ),
-            TextField(
-              controller: passwordController,
-              decoration: InputDecoration(labelText: "Password"),
-              obscureText: true,
-            ),
-            SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pushReplacementNamed(context, '/home');
-              },
-              child: Text("Accedi"),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.pushNamed(context, '/register');
-              },
-              child: Text("Non hai un account? Registrati"),
-            ),
-          ],
+    return CupertinoPageScaffold(
+      navigationBar: CupertinoNavigationBar(
+        middle: Text("Login"),
+      ),
+      child: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.all(20),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CupertinoTextField(
+                controller: emailController,
+                placeholder: "Email",
+                padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+              ),
+              SizedBox(height: 16),
+              CupertinoTextField(
+                controller: passwordController,
+                placeholder: "Password",
+                obscureText: true,
+                padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+              ),
+              SizedBox(height: 24),
+              CupertinoButton.filled(
+                onPressed: () {
+                  Navigator.pushReplacementNamed(context, '/home');
+                },
+                child: Text("Accedi"),
+              ),
+              SizedBox(height: 12),
+              CupertinoButton(
+                onPressed: () {
+                  Navigator.pushNamed(context, '/register');
+                },
+                child: Text("Non hai un account? Registrati"),
+              ),
+            ],
+          ),
         ),
       ),
     );

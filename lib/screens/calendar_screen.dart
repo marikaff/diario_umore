@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:table_calendar/table_calendar.dart';
 import '../data/emotion_data.dart';
 import '../utils/mood_colors.dart';
@@ -23,86 +23,147 @@ class _CalendarScreenState extends State<CalendarScreen> {
   @override
   Widget build(BuildContext context) {
     final emotions = EmotionData().getEntriesForDay(_selectedDay!);
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = CupertinoTheme.of(context).textTheme;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Calendario Emozioni', style: textTheme.titleLarge),
+    return CupertinoPageScaffold(
+      navigationBar: CupertinoNavigationBar(
+        middle: Text('Calendario Emozioni', style: textTheme.navTitleTextStyle),
       ),
-      body: Column(
-        children: [
-          TableCalendar(
-            focusedDay: _focusedDay,
-            firstDay: DateTime(2020),
-            lastDay: DateTime(2030),
-            selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
-            onDaySelected: (selected, focused) {
-              setState(() {
-                _selectedDay = selected;
-                _focusedDay = focused;
-              });
-            },
-            calendarStyle: CalendarStyle(
-              todayDecoration: BoxDecoration(
-                color: colorScheme.primary.withOpacity(0.2),
-                shape: BoxShape.circle,
+      child: SafeArea(
+        child: Column(
+          children: [
+            TableCalendar(
+              focusedDay: _focusedDay,
+              firstDay: DateTime(2020),
+              lastDay: DateTime(2030),
+              selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
+              onDaySelected: (selected, focused) {
+                setState(() {
+                  _selectedDay = selected;
+                  _focusedDay = focused;
+                });
+              },
+              calendarStyle: CalendarStyle(
+                todayDecoration: BoxDecoration(
+                  color: CupertinoColors.activeBlue.withOpacity(0.2),
+                  shape: BoxShape.circle,
+                ),
+                selectedDecoration: BoxDecoration(
+                  color: CupertinoColors.activeBlue,
+                  shape: BoxShape.circle,
+                ),
+                defaultTextStyle: TextStyle(
+                  color: CupertinoColors.black,
+                  fontSize: 14,
+                ),
+                weekendTextStyle: TextStyle(
+                  color: CupertinoColors.systemGrey,
+                  fontSize: 14,
+                ),
+                selectedTextStyle: const TextStyle(
+                  color: CupertinoColors.white,
+                  fontSize: 14,
+                ),
+                todayTextStyle: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-              selectedDecoration: BoxDecoration(
-                color: colorScheme.primary,
-                shape: BoxShape.circle,
+              daysOfWeekStyle: DaysOfWeekStyle(
+                weekdayStyle: TextStyle(
+                  color: CupertinoColors.systemGrey,
+                  fontSize: 12,
+                ),
+                weekendStyle: TextStyle(
+                  color: CupertinoColors.systemGrey2,
+                  fontSize: 12,
+                ),
               ),
-              defaultTextStyle: textTheme.bodyMedium!,
-              weekendTextStyle: textTheme.bodyMedium!.copyWith(color: colorScheme.secondary),
-              selectedTextStyle: textTheme.bodyMedium!.copyWith(color: Colors.white),
-              todayTextStyle: textTheme.bodyMedium!,
+              headerStyle: HeaderStyle(
+                titleCentered: true,
+                formatButtonVisible: false,
+                titleTextStyle: TextStyle(
+                  color: CupertinoColors.black,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+                leftChevronIcon: Icon(
+                  CupertinoIcons.left_chevron,
+                  color: CupertinoColors.activeBlue,
+                ),
+                rightChevronIcon: Icon(
+                  CupertinoIcons.right_chevron,
+                  color: CupertinoColors.activeBlue,
+                ),
+              ),
             ),
-            daysOfWeekStyle: DaysOfWeekStyle(
-              weekdayStyle: textTheme.bodySmall!,
-              weekendStyle: textTheme.bodySmall!.copyWith(color: colorScheme.secondary),
-            ),
-            headerStyle: HeaderStyle(
-              titleTextStyle: textTheme.titleMedium!,
-              formatButtonTextStyle: textTheme.labelLarge!,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Expanded(
-            child: emotions.isEmpty
-                ? Center(
-                    child: Text(
-                      'Nessuna emozione registrata',
-                      style: textTheme.bodyMedium,
-                    ),
-                  )
-                : ListView.builder(
-                    itemCount: emotions.length,
-                    itemBuilder: (context, index) {
-                      final entry = emotions[index];
-                      final moodColor = getColorForMood(entry.primaryMood);
-                      return Card(
-                        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                        child: ListTile(
-                          tileColor: moodColor.withOpacity(0.2),
-                          title: Text(
-                            '${entry.primaryMood} - ${TimeOfDay.fromDateTime(entry.date).format(context)}',
-                            style: textTheme.titleSmall!.copyWith(
-                              color: moodColor,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          subtitle: Text(
-                            'Secondarie: ${entry.secondaryEmotions.join(', ')}\n'
-                            'Sonno: ${entry.sleepQuality}${entry.description != null ? '\nNote: ${entry.description}' : ''}',
-                            style: textTheme.bodySmall,
-                          ),
-                          leading: Icon(Icons.mood, color: moodColor),
+            const SizedBox(height: 16),
+            Expanded(
+              child: emotions.isEmpty
+                  ? Center(
+                      child: Text(
+                        'Nessuna emozione registrata',
+                        style: textTheme.textStyle.copyWith(
+                          color: CupertinoColors.systemGrey,
+                          fontSize: 16,
                         ),
-                      );
-                    },
-                  ),
-          )
-        ],
+                      ),
+                    )
+                  : ListView.builder(
+                      itemCount: emotions.length,
+                      itemBuilder: (context, index) {
+                        final entry = emotions[index];
+                        final moodColor = getColorForMood(entry.primaryMood);
+
+                        return Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: moodColor.withOpacity(0.15),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: moodColor.withOpacity(0.5)),
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(
+                                CupertinoIcons.smiley,
+                                color: moodColor,
+                                size: 28,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      '${entry.primaryMood} - ${_formatTime(entry.date)}',
+                                      style: TextStyle(
+                                        color: moodColor,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 16,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      'Secondarie: ${entry.secondaryEmotions.join(', ')}\n'
+                                      'Sonno: ${entry.sleepQuality}'
+                                      '${entry.description?.isNotEmpty == true ? '\nNote: ${entry.description}' : ''}',
+                                      style: TextStyle(
+                                        color: CupertinoColors.systemGrey,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }

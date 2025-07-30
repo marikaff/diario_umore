@@ -1,6 +1,7 @@
+import 'package:flutter/material.dart';
 import '../models/emotion_entry.dart';
 
-class EmotionData {
+class EmotionData with ChangeNotifier {
   static final EmotionData _instance = EmotionData._internal();
   final List<EmotionEntry> _entries = [];
 
@@ -10,6 +11,7 @@ class EmotionData {
 
   void addEntry(EmotionEntry entry) {
     _entries.add(entry);
+    notifyListeners(); // Aggiunto per notificare i listener
   }
 
   List<EmotionEntry> getEntriesForDay(DateTime day) {
@@ -21,6 +23,3 @@ class EmotionData {
 
   List<EmotionEntry> get allEntries => _entries;
 }
-
-// È una classe (di solito singleton o simile) che mantiene una lista in memoria di tutte le emozioni aggiunte.
-// Funge da storage temporaneo di tutte le emozioni raccolte.

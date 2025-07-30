@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../data/emotion_data.dart';
@@ -22,6 +23,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   String? _touchedMood;
   Offset? _touchPosition;
 
+  // Correzione: switch/case corretto in Dart
   static int _mapMoodToValue(String mood) {
     switch (mood.toLowerCase()) {
       case 'felicissimo':
@@ -194,11 +196,12 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     final monthlyMoodSpots = _generateMoodSpotsForPastDays(entries, 30);
     final textTheme = Theme.of(context).textTheme;
 
-    return Scaffold(
-      appBar: AppBar(title: Text('Statistiche', style: textTheme.titleLarge)),
+    return CupertinoPageScaffold(
+      // Corretto nome parametro: navigationBar
+      navigationBar: CupertinoNavigationBar(middle: Text('Statistiche', style: textTheme.titleLarge)),
       /*
       ! quando profile funziona e ho collegato fire base mettere questo!!!!!!!!!
-      appBar: AppBar(
+      CupertinoNavigationBar: CupertinoNavigationBar(
         title: const Text('Statistiche'),
         actions: [
           IconButton(
@@ -212,7 +215,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         ],
       ),
       */
-      body: SingleChildScrollView(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [

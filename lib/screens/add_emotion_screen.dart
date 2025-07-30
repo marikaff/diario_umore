@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import '../models/emotion_entry.dart';
 import '../data/emotion_data.dart';
 
@@ -44,11 +44,26 @@ class _AddEmotionScreenState extends State<AddEmotionScreen> {
     });
   }
 
+  void _showAlert(String message) {
+    showCupertinoDialog(
+      context: context,
+      builder: (_) => CupertinoAlertDialog(
+        title: const Text('Attenzione'),
+        content: Text(message),
+        actions: [
+          CupertinoDialogAction(
+            isDefaultAction: true,
+            child: const Text('OK'),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _saveEmotion() {
     if (_selectedMood == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Seleziona uno stato d\'animo')),
-      );
+      _showAlert('Seleziona uno stato d\'animo');
       return;
     }
 
@@ -64,87 +79,128 @@ class _AddEmotionScreenState extends State<AddEmotionScreen> {
     Navigator.pop(context);
   }
 
+  void _showSleepQualityPicker() {
+    showCupertinoModalPopup(
+      context: context,
+      builder: (_) => Container(
+        height: 250,
+        color: CupertinoColors.systemBackground.resolveFrom(context),
+        child: CupertinoPicker(
+          backgroundColor: CupertinoColors.systemBackground.resolveFrom(context),
+          itemExtent: 32,
+          scrollController: FixedExtentScrollController(
+            initialItem: ['Bene', 'Normale', 'Male'].indexOf(_sleepQuality),
+          ),
+          onSelectedItemChanged: (index) {
+            setState(() {
+              _sleepQuality = ['Bene', 'Normale', 'Male'][index];
+            });
+          },
+          children: ['Bene', 'Normale', 'Male'].map((s) => Center(child: Text(s))).toList(),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSecondaryEmotionChip(String emotion) {
+    final isSelected = _secondaryEmotions.contains(emotion);
+    return GestureDetector(
+      onTap: () => _toggleSecondaryEmotion(emotion),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+        decoration: BoxDecoration(
+          color: isSelected ? CupertinoColors.activeBlue : CupertinoColors.systemGrey4,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Text(
+          emotion,
+          style: TextStyle(
+            color: isSelected ? CupertinoColors.white : CupertinoColors.black,
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Aggiungi Emozione')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Come ti senti oggi?', style: TextStyle(fontSize: 18)),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: _moods.map((mood) {
-                final isSelected = _selectedMood == mood['label'];
-                return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _selectedMood = mood['label'];
-                    });
-                  },
-                  child: Column(
-                    children: [
-                      Text(
-                        mood['emoji'],
-                        style: TextStyle(fontSize: 32, color: isSelected ? Colors.blue : Colors.black),
-                      ),
-                      Text(
-                        mood['label'],
-                        style: TextStyle(fontWeight: isSelected ? FontWeight.bold : FontWeight.normal),
-                      ),
-                    ],
-                  ),
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 24),
-            const Text('Emozioni secondarie:', style: TextStyle(fontSize: 16)),
-            Wrap(
-              spacing: 8,
-              children: _availableSecondaryEmotions.map((emotion) {
-                final isSelected = _secondaryEmotions.contains(emotion);
-                return FilterChip(
-                  label: Text(emotion),
-                  selected: isSelected,
-                  onSelected: (_) => _toggleSecondaryEmotion(emotion),
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 24),
-            const Text('Come hai dormito?', style: TextStyle(fontSize: 16)),
-            DropdownButton<String>(
-              value: _sleepQuality,
-              items: ['Bene', 'Normale', 'Male'].map((s) {
-                return DropdownMenuItem(value: s, child: Text(s));
-              }).toList(),
-              onChanged: (val) {
-                setState(() {
-                  _sleepQuality = val!;
-                });
-              },
-            ),
-            const SizedBox(height: 24),
-            const Text('Descrizione (opzionale)', style: TextStyle(fontSize: 16)),
-            TextField(
-              controller: _descriptionController,
-              decoration: const InputDecoration(
-                hintText: 'Scrivi qualcosa...',
-                border: OutlineInputBorder(),
+    return CupertinoPageScaffold(
+      navigationBar: const CupertinoNavigationBar(
+        middle: Text('Aggiungi Emozione'),
+      ),
+      child: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Come ti senti oggi?', style: TextStyle(fontSize: 18)),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: _moods.map((mood) {
+                  final isSelected = _selectedMood == mood['label'];
+                  return GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _selectedMood = mood['label'];
+                      });
+                    },
+                    child: Column(
+                      children: [
+                        Text(
+                          mood['emoji'],
+                          style: TextStyle(
+                            fontSize: 32,
+                            color: isSelected ? CupertinoColors.activeBlue : CupertinoColors.label,
+                          ),
+                        ),
+                        Text(
+                          mood['label'],
+                          style: TextStyle(
+                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                            color: isSelected ? CupertinoColors.activeBlue : CupertinoColors.label,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
               ),
-              maxLines: 3,
-            ),
-            const SizedBox(height: 32),
-            Center(
-              child: ElevatedButton.icon(
-                onPressed: _saveEmotion,
-                icon: const Icon(Icons.save),
-                label: const Text('Salva Emozione'),
+              const SizedBox(height: 24),
+              const Text('Emozioni secondarie:', style: TextStyle(fontSize: 16)),
+              Wrap(
+                children: _availableSecondaryEmotions.map(_buildSecondaryEmotionChip).toList(),
               ),
-            )
-          ],
+              const SizedBox(height: 24),
+              const Text('Come hai dormito?', style: TextStyle(fontSize: 16)),
+              CupertinoButton(
+                color: CupertinoColors.systemGrey4,
+                onPressed: _showSleepQualityPicker,
+                child: Text(_sleepQuality),
+              ),
+              const SizedBox(height: 24),
+              const Text('Descrizione (opzionale)', style: TextStyle(fontSize: 16)),
+              CupertinoTextField(
+                controller: _descriptionController,
+                placeholder: 'Scrivi qualcosa...',
+                maxLines: 3,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: CupertinoColors.systemGrey6,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              const SizedBox(height: 32),
+              Center(
+                child: CupertinoButton.filled(
+                  onPressed: _saveEmotion,
+                  child: const Text('Salva Emozione'),
+                ),
+              )
+            ],
+          ),
         ),
       ),
     );

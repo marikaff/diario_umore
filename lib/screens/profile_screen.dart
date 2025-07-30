@@ -8,8 +8,8 @@
 //   Widget build(BuildContext context) {
 //     final user = FirebaseAuth.instance.currentUser;
 
-//     return Scaffold(
-//       appBar: AppBar(
+//     return CupertinoPageScaffold(
+//       CupertinoNavigationBar: CupertinoNavigationBar(
 //         title: const Text('Profilo'),
 //       ),
 //       body: Padding(
@@ -30,7 +30,7 @@
 //               const Text('Nessun utente loggato.'),
 //             const Spacer(),
 //             Center(
-//               child: ElevatedButton.icon(
+//               child: CupertinoButton.icon(
 //                 onPressed: () async {
 //                   await FirebaseAuth.instance.signOut();
 //                   if (context.mounted) {
@@ -39,7 +39,7 @@
 //                 },
 //                 icon: const Icon(Icons.logout),
 //                 label: const Text('Logout'),
-//                 style: ElevatedButton.styleFrom(
+//                 style: CupertinoButton.styleFrom(
 //                   backgroundColor: Colors.red,
 //                   foregroundColor: Colors.white,
 //                 ),
