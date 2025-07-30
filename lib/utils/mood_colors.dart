@@ -1,18 +1,18 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 
 Color getColorForMood(String mood) {
   switch (mood.toLowerCase()) {
     case 'felicissimo':
-      return const Color.fromARGB(255, 39, 198, 45);
+      return const Color(0xFF6FCF97); // verde pastello medio
     case 'felice':
-      return const Color.fromARGB(255, 93, 127, 53);
+      return const Color(0xFF95D5B2); // verde chiaro ma definito
     case 'neutro':
-      return const Color.fromARGB(255, 59, 255, 245);
+      return const Color(0xFF7FDBFF); // azzurro pastello brillante
     case 'triste':
-      return const Color.fromARGB(255, 201, 121, 16);
+      return const Color(0xFFFFB74D); // arancione pastello medio
     case 'tristissimo':
-      return const Color.fromARGB(255, 175, 37, 37);
+      return const Color(0xFFFF8A80); // rosso pastello medio
     default:
-      return const Color.fromARGB(255, 66, 129, 224);
+      return const Color(0xFF90CAF9); // blu pastello medio
   }
 }

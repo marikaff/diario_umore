@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:provider/provider.dart';
 import '../models/emotion_entry.dart';
 import '../data/emotion_data.dart';
 
@@ -65,19 +66,20 @@ class _AddEmotionScreenState extends State<AddEmotionScreen> {
     if (_selectedMood == null) {
       _showAlert('Seleziona uno stato d\'animo');
       return;
-    }
-
-    final entry = EmotionEntry(
-      date: DateTime.now(),
-      primaryMood: _selectedMood!,
-      secondaryEmotions: _secondaryEmotions,
-      sleepQuality: _sleepQuality,
-      description: _descriptionController.text,
-    );
-
-    EmotionData().addEntry(entry);
-    Navigator.pop(context);
   }
+
+  final entry = EmotionEntry(
+    date: DateTime.now(),
+    primaryMood: _selectedMood!,
+    secondaryEmotions: _secondaryEmotions,
+    sleepQuality: _sleepQuality,
+    description: _descriptionController.text,
+  );
+
+  Provider.of<EmotionData>(context, listen: false).addEntry(entry); // Modificato
+  Navigator.pop(context);
+
+}
 
   void _showSleepQualityPicker() {
     showCupertinoModalPopup(
@@ -126,8 +128,11 @@ class _AddEmotionScreenState extends State<AddEmotionScreen> {
   @override
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
-      navigationBar: const CupertinoNavigationBar(
+      navigationBar: CupertinoNavigationBar(
         middle: Text('Aggiungi Emozione'),
+         leading: CupertinoNavigationBarBackButton(
+          onPressed: () => Navigator.of(context).pop(),
+  ),
       ),
       child: SafeArea(
         child: SingleChildScrollView(

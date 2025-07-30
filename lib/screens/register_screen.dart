@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -52,101 +53,113 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
-      navigationBar: CupertinoNavigationBar(
-        middle: const Text("Registrati"),
+      navigationBar: const CupertinoNavigationBar(
+        middle: Text("Registrati"),
       ),
-      child: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: CupertinoTextField(
-                        controller: nameController,
-                        placeholder: "Nome",
-                        padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: CupertinoTextField(
-                        controller: surnameController,
-                        placeholder: "Cognome",
-                        padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: CupertinoTextField(
-                        controller: ageController,
-                        placeholder: "Età",
-                        keyboardType: TextInputType.number,
-                        padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: _showGenderPicker,
-                        child: AbsorbPointer(
-                          child: CupertinoTextField(
-                            placeholder: "Sesso",
-                            controller: TextEditingController(text: gender ?? ''),
-                            padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                            suffix: Icon(CupertinoIcons.chevron_down),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                CupertinoTextField(
-                  controller: emailController,
-                  placeholder: "Email",
-                  keyboardType: TextInputType.emailAddress,
-                  padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                ),
-                const SizedBox(height: 12),
-                CupertinoTextField(
-                  controller: passwordController,
-                  placeholder: "Password",
-                  obscureText: true,
-                  padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                ),
-                const SizedBox(height: 12),
-                CupertinoTextField(
-                  controller: confirmPasswordController,
-                  placeholder: "Conferma Password",
-                  obscureText: true,
-                  padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                ),
-                const SizedBox(height: 24),
-                SizedBox(
-                  width: double.infinity,
-                  child: CupertinoButton.filled(
-                    onPressed: _register,
-                    child: const Text("Registrati"),
-                  ),
-                ),
-                CupertinoButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                  child: const Text("Hai già un account? Accedi"),
-                ),
-              ],
+      child: Stack(
+        children: [
+          // Background image
+          Positioned.fill(
+            child: Image.asset(
+              'assets/background.png',
+              fit: BoxFit.cover,
             ),
           ),
-        ),
+          // Content with SafeArea
+          SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: CupertinoTextField(
+                            controller: nameController,
+                            placeholder: "Nome",
+                            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: CupertinoTextField(
+                            controller: surnameController,
+                            placeholder: "Cognome",
+                            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: CupertinoTextField(
+                            controller: ageController,
+                            placeholder: "Età",
+                            keyboardType: TextInputType.number,
+                            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: _showGenderPicker,
+                            child: AbsorbPointer(
+                              child: CupertinoTextField(
+                                placeholder: "Sesso",
+                                controller: TextEditingController(text: gender ?? ''),
+                                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                                suffix: const Icon(CupertinoIcons.chevron_down),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    CupertinoTextField(
+                      controller: emailController,
+                      placeholder: "Email",
+                      keyboardType: TextInputType.emailAddress,
+                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                    ),
+                    const SizedBox(height: 12),
+                    CupertinoTextField(
+                      controller: passwordController,
+                      placeholder: "Password",
+                      obscureText: true,
+                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                    ),
+                    const SizedBox(height: 12),
+                    CupertinoTextField(
+                      controller: confirmPasswordController,
+                      placeholder: "Conferma Password",
+                      obscureText: true,
+                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                    ),
+                    const SizedBox(height: 24),
+                    SizedBox(
+                      width: double.infinity,
+                      child: CupertinoButton.filled(
+                        onPressed: _register,
+                        child: const Text("Registrati"),
+                      ),
+                    ),
+                    CupertinoButton(
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                      child: const Text("Hai già un account? Accedi"),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

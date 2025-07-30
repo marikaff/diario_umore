@@ -1,11 +1,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:provider/provider.dart';
 import '../data/emotion_data.dart';
 import '../models/emotion_entry.dart';
 import '../utils/mood_colors.dart';
 
-// Classe helper esterna, fuori da qualsiasi altra classe
 class MoodSpot {
   final FlSpot spot;
   final String mood;
@@ -23,22 +23,14 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   String? _touchedMood;
   Offset? _touchPosition;
 
-  // Correzione: switch/case corretto in Dart
   static int _mapMoodToValue(String mood) {
-    switch (mood.toLowerCase()) {
-      case 'felicissimo':
-        return 5;
-      case 'felice':
-        return 4;
-      case 'neutro':
-        return 3;
-      case 'triste':
-        return 2;
-      case 'tristissimo':
-        return 1;
-      default:
-        return 3;
-    }
+    final lowerMood = mood.toLowerCase();
+    if (lowerMood.contains('felicissimo')) return 5;
+    if (lowerMood.contains('felice')) return 4;
+    if (lowerMood.contains('neutrale') || lowerMood.contains('neutro')) return 3;
+    if (lowerMood.contains('triste')) return 2;
+    if (lowerMood.contains('tristissimo')) return 1;
+    return 3;
   }
 
   List<MoodSpot> _generateDailyMoodSpots(List<EmotionEntry> entries) {
@@ -100,14 +92,29 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     return spots;
   }
 
-  LineChartData _buildChartDataWithColors(List<MoodSpot> moodSpots) {
+  LineChartData _buildChartDataWithColors(List<MoodSpot> moodSpots, int days) {
     return LineChartData(
       titlesData: FlTitlesData(
         bottomTitles: AxisTitles(
           sideTitles: SideTitles(
             showTitles: true,
+            reservedSize: 20,
+            interval: 1,
             getTitlesWidget: (value, _) {
-              return Text(value.toInt().toString());
+              if (days == 7) {
+                final days = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
+                return Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    days[value.toInt()],
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                );
+              }
+              return Text(
+                (value.toInt() + 1).toString(),
+                style: const TextStyle(fontSize: 12),
+              );
             },
           ),
         ),
@@ -115,9 +122,16 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           sideTitles: SideTitles(
             showTitles: true,
             interval: 1,
+            reservedSize: 30,
             getTitlesWidget: (value, _) {
               final labels = {1: '😢', 2: '🙁', 3: '😐', 4: '😊', 5: '😁'};
-              return Text(labels[value.toInt()] ?? '');
+              return Padding(
+                padding: const EdgeInsets.only(right: 4),
+                child: Text(
+                  labels[value.toInt()] ?? '',
+                  style: const TextStyle(fontSize: 12),
+                ),
+              );
             },
           ),
         ),
@@ -136,21 +150,24 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               final mood = moodSpots[index].mood;
               final color = getColorForMood(mood);
               return FlDotCirclePainter(
-                radius: 5,
+                radius: 3, // Ridotto da 5 a 3
                 color: color,
-                strokeWidth: 2,
+                strokeWidth: 1, // Ridotto da 2 a 1
                 strokeColor: Colors.white,
               );
             },
           ),
-          color: Colors.grey, // colore linea
+          color: Colors.grey,
           belowBarData: BarAreaData(show: false),
         ),
       ],
+      minX: 0,
+      maxX: days == 7 ? 6 : days - 1, // Correzione per evitare giorni doppi
+      minY: 0,
+      maxY: 5,
     );
   }
 
-  // NUOVA FUNZIONE per preparare dati grafico a torta della giornata
   Map<String, int> _countMoodOccurrencesToday(List<EmotionEntry> entries) {
     final now = DateTime.now();
     final todayEntries = entries.where((e) =>
@@ -166,7 +183,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     return counts;
   }
 
-  // Costruisce le sezioni del grafico a torta in base ai dati di count
   List<PieChartSectionData> _buildPieChartSections(Map<String, int> moodCounts) {
     final total = moodCounts.values.fold<int>(0, (sum, val) => sum + val);
     if (total == 0) return [];
@@ -190,37 +206,22 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final entries = EmotionData().allEntries;
+    final entries = Provider.of<EmotionData>(context).allEntries;
     final dailyMoodCounts = _countMoodOccurrencesToday(entries);
     final weeklyMoodSpots = _generateMoodSpotsForPastDays(entries, 7);
     final monthlyMoodSpots = _generateMoodSpotsForPastDays(entries, 30);
     final textTheme = Theme.of(context).textTheme;
 
     return CupertinoPageScaffold(
-      // Corretto nome parametro: navigationBar
-      navigationBar: CupertinoNavigationBar(middle: Text('Statistiche', style: textTheme.titleLarge)),
-      /*
-      ! quando profile funziona e ho collegato fire base mettere questo!!!!!!!!!
-      CupertinoNavigationBar: CupertinoNavigationBar(
-        title: const Text('Statistiche'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.person),
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const ProfileScreen()),
-              );
-            },
-          )
-        ],
+      navigationBar: CupertinoNavigationBar(
+        middle: Text('Statistiche', style: textTheme.titleLarge),
       ),
-      */
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
             Text('Giornata', style: textTheme.titleMedium),
-
+            
             if (dailyMoodCounts.isEmpty)
               Padding(
                 padding: const EdgeInsets.all(24),
@@ -230,79 +231,129 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 ),
               )
             else
-              SizedBox(
-                height: 250,
-                child: Stack(
-                  children: [
-                    PieChart(
-                      PieChartData(
-                        sections: _buildPieChartSections(dailyMoodCounts),
-                        sectionsSpace: 3,
-                        centerSpaceRadius: 40,
-                        borderData: FlBorderData(show: false),
-                        pieTouchData: PieTouchData(
-                          touchCallback: (FlTouchEvent event, pieTouchResponse) {
-                            if (pieTouchResponse == null || pieTouchResponse.touchedSection == null) return;
-                            final index = pieTouchResponse.touchedSection!.touchedSectionIndex;
-                            final moodKey = dailyMoodCounts.keys.elementAt(index);
-                            final localPosition = event is FlTapUpEvent ? event.localPosition : null;
+              Column(
+                children: [
+                  SizedBox(
+                    height: 250,
+                    child: Stack(
+                      children: [
+                        PieChart(
+                          PieChartData(
+                            sections: _buildPieChartSections(dailyMoodCounts),
+                            sectionsSpace: 0,
+                            centerSpaceRadius: 60,
+                            startDegreeOffset: -90,
+                            borderData: FlBorderData(show: false),
+                            pieTouchData: PieTouchData(
+                              touchCallback: (FlTouchEvent event, pieTouchResponse) {
+                                if (pieTouchResponse == null || pieTouchResponse.touchedSection == null) return;
+                                final index = pieTouchResponse.touchedSection!.touchedSectionIndex;
+                                final moodKey = dailyMoodCounts.keys.elementAt(index);
+                                final localPosition = event is FlTapUpEvent ? event.localPosition : null;
 
-                            if (localPosition != null) {
-                              setState(() {
-                                _touchedMood = moodKey;
-                                _touchPosition = localPosition;
-                              });
-
-                              Future.delayed(const Duration(seconds: 2), () {
-                                if (mounted) {
+                                if (localPosition != null) {
                                   setState(() {
-                                    _touchedMood = null;
-                                    _touchPosition = null;
+                                    _touchedMood = moodKey;
+                                    _touchPosition = localPosition;
+                                  });
+
+                                  Future.delayed(const Duration(seconds: 2), () {
+                                    if (mounted) {
+                                      setState(() {
+                                        _touchedMood = null;
+                                        _touchPosition = null;
+                                      });
+                                    }
                                   });
                                 }
-                              });
-                            }
-                          },
+                              },
+                            ),
+                          ),
                         ),
-                      ),
+                        if (_touchedMood != null && _touchPosition != null)
+                          Positioned(
+                            left: _touchPosition!.dx - 40,
+                            top: _touchPosition!.dy - 40,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: Colors.black87,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                'Emozione: ${_touchedMood![0].toUpperCase()}${_touchedMood!.substring(1)}',
+                                style: textTheme.bodySmall?.copyWith(color: Colors.white),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
-
-                    if (_touchedMood != null && _touchPosition != null)
-                      Positioned(
-                        left: _touchPosition!.dx - 40,
-                        top: _touchPosition!.dy - 40,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: Colors.black87,
-                            borderRadius: BorderRadius.circular(8),
+                  ),
+                  const SizedBox(height: 16),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: dailyMoodCounts.entries.map((entry) {
+                      return Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 12,
+                            height: 12,
+                            decoration: BoxDecoration(
+                              color: getColorForMood(entry.key),
+                              shape: BoxShape.circle,
+                            ),
                           ),
-                          child: Text(
-                            'Emozione: ${_touchedMood![0].toUpperCase()}${_touchedMood!.substring(1)}',
-                            style: textTheme.bodySmall?.copyWith(color: Colors.white),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${entry.key[0].toUpperCase()}${entry.key.substring(1)}: ${entry.value}',
+                            style: textTheme.bodySmall,
                           ),
-                        ),
-                      ),
-                  ],
-                ),
+                        ],
+                      );
+                    }).toList(),
+                  ),
+                ],
               ),
 
             const SizedBox(height: 24),
 
             Text('Ultimi 7 giorni', style: textTheme.titleMedium),
-            SizedBox(height: 200, child: LineChart(_buildChartDataWithColors(weeklyMoodSpots))),
+            if (weeklyMoodSpots.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text('Nessun dato negli ultimi 7 giorni', style: textTheme.bodyMedium),
+              )
+            else
+              SizedBox(
+                height: 200,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: LineChart(_buildChartDataWithColors(weeklyMoodSpots, 7)),
+                ),
+              ),
 
             const SizedBox(height: 24),
 
             Text('Ultimo mese', style: textTheme.titleMedium),
-            SizedBox(height: 200, child: LineChart(_buildChartDataWithColors(monthlyMoodSpots))),
+            if (monthlyMoodSpots.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text('Nessun dato negli ultimi 30 giorni', style: textTheme.bodyMedium),
+              )
+            else
+              SizedBox(
+                height: 200,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: LineChart(_buildChartDataWithColors(monthlyMoodSpots, 30)),
+                ),
+              ),
           ],
         ),
       ),
     );
   }
-
 }
-
-
-

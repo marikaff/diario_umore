@@ -1,8 +1,16 @@
+import 'package:diario_umore/screens/login_screen.dart';
 import 'package:flutter/cupertino.dart';
-import 'main_tab_scaffold.dart'; // path corretto
+import 'main_tab_scaffold.dart';
+import 'package:provider/provider.dart';
+import 'package:diario_umore/data/emotion_data.dart';
 
 void main() {
-  runApp(const DiarioUmoreApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (context) => EmotionData(),
+      child: const DiarioUmoreApp(),
+    ),
+  );
 }
 
 class DiarioUmoreApp extends StatelessWidget {

@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:table_calendar/table_calendar.dart';
+import 'package:provider/provider.dart';
 import '../data/emotion_data.dart';
 import '../utils/mood_colors.dart';
 
@@ -22,7 +23,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final emotions = EmotionData().getEntriesForDay(_selectedDay!);
+    final emotionData = Provider.of<EmotionData>(context); // Ottieni l'istanza con Provider
+    final emotions = emotionData.getEntriesForDay(_selectedDay!); // Usa l'istanza ottenuta
     final textTheme = CupertinoTheme.of(context).textTheme;
 
     return CupertinoPageScaffold(
@@ -34,6 +36,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
           children: [
             TableCalendar(
               focusedDay: _focusedDay,
+              startingDayOfWeek: StartingDayOfWeek.monday,
+
+              calendarFormat: CalendarFormat.month,
               firstDay: DateTime(2020),
               lastDay: DateTime(2030),
               selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
