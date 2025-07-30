@@ -214,7 +214,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
-        middle: Text('Statistiche', style: textTheme.titleLarge),
+       
       ),
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(16),

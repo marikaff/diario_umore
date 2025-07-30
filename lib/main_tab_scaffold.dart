@@ -55,9 +55,9 @@ class _MainTabScaffoldState extends State<MainTabScaffold> {
             }
           },
         ),
-        // Bottone "+" centrale sopra la tab bar
+        // Bottone "+" centrale
         Positioned(
-          bottom: 30, // regola in base all'altezza tab bar e margini
+          bottom: 30,
           left: 0,
           right: 0,
           child: Center(
@@ -66,13 +66,7 @@ class _MainTabScaffoldState extends State<MainTabScaffold> {
               onPressed: () {
                 Navigator.of(context).push(
                   CupertinoPageRoute(
-                    builder: (_) => const CupertinoPageScaffold(
-                      navigationBar: CupertinoNavigationBar(
-                        middle: Text('Aggiungi Emozione'),
-                        // eventualmente trailing 'Fatto'
-                      ),
-                      child: SafeArea(child: AddEmotionScreen()),
-                    ),
+                    builder: (_) => const AddEmotionScreen(), // ✅ Solo AddEmotionScreen
                   ),
                 );
               },
@@ -86,7 +80,7 @@ class _MainTabScaffoldState extends State<MainTabScaffold> {
                     BoxShadow(
                       color: CupertinoColors.black.withOpacity(0.3),
                       blurRadius: 6,
-                      offset: Offset(0, 3),
+                      offset: const Offset(0, 3),
                     ),
                   ],
                 ),

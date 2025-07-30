@@ -23,11 +23,19 @@ class HomeScreen extends StatelessWidget {
       tabBuilder: (context, index) {
         switch (index) {
           case 0:
-            return const CalendarScreen();
+            return const CupertinoPageScaffold(
+              navigationBar: CupertinoNavigationBar(middle: Text('Calendario')),
+              child: SafeArea(child: CalendarScreen()),
+            );
           case 1:
-            return const StatisticsScreen();
+            return const CupertinoPageScaffold(
+              navigationBar: CupertinoNavigationBar(middle: Text('Statistiche')),
+              child: SafeArea(child: StatisticsScreen()),
+            );
           default:
-            return const CalendarScreen();
+            return const CupertinoPageScaffold(
+              child: Center(child: Text('Errore: pagina non trovata')),
+            );
         }
       },
     );
