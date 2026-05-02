@@ -1,3 +1,10 @@
+// Crea la struttura a schede: Gestisce la barra di navigazione in basso (Tab Bar) per passare tra le sezioni "Calendario" e "Statistiche".
+
+// Aggiunge il tasto "Aggiungi": Posiziona il bottone circolare blu con il "+" al centro dello schermo per inserire nuove emozioni.
+
+// Organizza le pagine: Carica i file delle schermate esterne (CalendarScreen e StatisticsScreen) all'interno dello stile Apple (Cupertino).
+
+
 import 'package:flutter/cupertino.dart';
 import 'screens/calendar_screen.dart';
 import 'screens/statistics_screen.dart';

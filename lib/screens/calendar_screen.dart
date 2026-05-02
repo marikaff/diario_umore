@@ -58,7 +58,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   shape: BoxShape.circle,
                 ),
                 defaultTextStyle: TextStyle(
-                  color: CupertinoColors.black,
+                  color: CupertinoColors.white,
                   fontSize: 14,
                 ),
                 weekendTextStyle: TextStyle(
@@ -76,18 +76,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
               daysOfWeekStyle: DaysOfWeekStyle(
                 weekdayStyle: TextStyle(
                   color: CupertinoColors.systemGrey,
-                  fontSize: 12,
+                  fontSize: 14,
                 ),
                 weekendStyle: TextStyle(
                   color: CupertinoColors.systemGrey2,
-                  fontSize: 12,
+                  fontSize: 14,
                 ),
               ),
               headerStyle: HeaderStyle(
                 titleCentered: true,
                 formatButtonVisible: false,
                 titleTextStyle: TextStyle(
-                  color: CupertinoColors.black,
+                  color: CupertinoColors.white,
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),
