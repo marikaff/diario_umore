@@ -1,16 +1,9 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:provider/provider.dart';
 import '../data/emotion_data.dart';
 import '../models/emotion_entry.dart';
 import '../utils/mood_colors.dart';
-
-class MoodSpot {
-  final FlSpot spot;
-  final String mood;
-  MoodSpot(this.spot, this.mood);
-}
 
 class StatisticsScreen extends StatefulWidget {
   const StatisticsScreen({super.key});
@@ -20,339 +13,247 @@ class StatisticsScreen extends StatefulWidget {
 }
 
 class _StatisticsScreenState extends State<StatisticsScreen> {
-  String? _touchedMood;
-  Offset? _touchPosition;
-
-  static int _mapMoodToValue(String mood) {
+  
+  // Mappa i nomi delle emozioni in valori numerici per il grafico
+  int _mapMoodToValue(String mood) {
     final lowerMood = mood.toLowerCase();
     if (lowerMood.contains('felicissimo')) return 5;
     if (lowerMood.contains('felice')) return 4;
-    if (lowerMood.contains('neutrale') || lowerMood.contains('neutro')) return 3;
+    if (lowerMood.contains('neutro')) return 3;
     if (lowerMood.contains('triste')) return 2;
     if (lowerMood.contains('tristissimo')) return 1;
     return 3;
   }
 
-  List<MoodSpot> _generateDailyMoodSpots(List<EmotionEntry> entries) {
-    final now = DateTime.now();
-    final todayEntries = entries.where((e) =>
-        e.date.year == now.year &&
-        e.date.month == now.month &&
-        e.date.day == now.day).toList();
-
-    todayEntries.sort((a, b) => a.date.compareTo(b.date));
-
-    return todayEntries.map((e) {
-      final double hour = e.date.hour + (e.date.minute / 60);
-      final moodValue = _mapMoodToValue(e.primaryMood);
-      return MoodSpot(FlSpot(hour, moodValue.toDouble()), e.primaryMood);
-    }).toList();
-  }
-
-  List<MoodSpot> _generateMoodSpotsForPastDays(List<EmotionEntry> entries, int days) {
-    final now = DateTime.now();
-    final from = now.subtract(Duration(days: days - 1));
-
-    final Map<int, List<int>> valuesPerDay = {};
-    final Map<int, List<String>> moodsPerDay = {};
-    for (int i = 0; i < days; i++) {
-      valuesPerDay[i] = [];
-      moodsPerDay[i] = [];
-    }
-
-    for (var e in entries) {
-      if (!e.date.isBefore(from)) {
-        final diff = now.difference(e.date).inDays;
-        final index = days - 1 - diff;
-        if (index >= 0 && index < days) {
-          valuesPerDay[index]?.add(_mapMoodToValue(e.primaryMood));
-          moodsPerDay[index]?.add(e.primaryMood.toLowerCase());
-        }
-      }
-    }
-
-    List<MoodSpot> spots = [];
-
-    for (int i = 0; i < days; i++) {
-      final vals = valuesPerDay[i]!;
-      final moods = moodsPerDay[i]!;
-      if (vals.isEmpty) {
-        spots.add(MoodSpot(FlSpot(i.toDouble(), 0), 'neutro'));
-      } else {
-        final avg = vals.reduce((a, b) => a + b) / vals.length;
-        final moodCount = <String, int>{};
-        for (var m in moods) {
-          moodCount[m] = (moodCount[m] ?? 0) + 1;
-        }
-        final dominantMood = moodCount.entries.reduce((a, b) => a.value >= b.value ? a : b).key;
-        spots.add(MoodSpot(FlSpot(i.toDouble(), avg), dominantMood));
-      }
-    }
-
-    return spots;
-  }
-
-  LineChartData _buildChartDataWithColors(List<MoodSpot> moodSpots, int days) {
-    return LineChartData(
-      titlesData: FlTitlesData(
-        bottomTitles: AxisTitles(
-          sideTitles: SideTitles(
-            showTitles: true,
-            reservedSize: 20,
-            interval: 1,
-            getTitlesWidget: (value, _) {
-              if (days == 7) {
-                final days = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
-                return Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Text(
-                    days[value.toInt()],
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                );
-              }
-              return Text(
-                (value.toInt() + 1).toString(),
-                style: const TextStyle(fontSize: 12),
-              );
-            },
-          ),
-        ),
-        leftTitles: AxisTitles(
-          sideTitles: SideTitles(
-            showTitles: true,
-            interval: 1,
-            reservedSize: 30,
-            getTitlesWidget: (value, _) {
-              final labels = {1: '😢', 2: '🙁', 3: '😐', 4: '😊', 5: '😁'};
-              return Padding(
-                padding: const EdgeInsets.only(right: 4),
-                child: Text(
-                  labels[value.toInt()] ?? '',
-                  style: const TextStyle(fontSize: 12),
-                ),
-              );
-            },
-          ),
-        ),
-        topTitles: AxisTitles(),
-        rightTitles: AxisTitles(),
-      ),
-      gridData: FlGridData(show: true),
-      borderData: FlBorderData(show: true),
-      lineBarsData: [
-        LineChartBarData(
-          spots: moodSpots.map((e) => e.spot).toList(),
-          isCurved: true,
-          dotData: FlDotData(
-            show: true,
-            getDotPainter: (spot, percent, barData, index) {
-              final mood = moodSpots[index].mood;
-              final color = getColorForMood(mood);
-              return FlDotCirclePainter(
-                radius: 3, // Ridotto da 5 a 3
-                color: color,
-                strokeWidth: 1, // Ridotto da 2 a 1
-                strokeColor: Colors.white,
-              );
-            },
-          ),
-          color: Colors.grey,
-          belowBarData: BarAreaData(show: false),
-        ),
-      ],
-      minX: 0,
-      maxX: days == 7 ? 6 : days - 1, // Correzione per evitare giorni doppi
-      minY: 0,
-      maxY: 5,
-    );
-  }
-
-  Map<String, int> _countMoodOccurrencesToday(List<EmotionEntry> entries) {
-    final now = DateTime.now();
-    final todayEntries = entries.where((e) =>
-        e.date.year == now.year &&
-        e.date.month == now.month &&
-        e.date.day == now.day).toList();
-
-    final Map<String, int> counts = {};
-    for (var e in todayEntries) {
-      final mood = e.primaryMood.toLowerCase();
-      counts[mood] = (counts[mood] ?? 0) + 1;
-    }
-    return counts;
-  }
-
-  List<PieChartSectionData> _buildPieChartSections(Map<String, int> moodCounts) {
-    final total = moodCounts.values.fold<int>(0, (sum, val) => sum + val);
-    if (total == 0) return [];
-
-    return moodCounts.entries.map((entry) {
-      final percentage = entry.value / total * 100;
-      final color = getColorForMood(entry.key);
-      return PieChartSectionData(
-        color: color,
-        value: entry.value.toDouble(),
-        title: '${percentage.toStringAsFixed(1)}%',
-        radius: 60,
-        titleStyle: const TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.bold,
-          color: Colors.white,
-        ),
-      );
-    }).toList();
+  // Restituisce l'iniziale del giorno
+  String _getDayLabel(DateTime date) {
+    List<String> days = ['L', 'M', 'M', 'G', 'V', 'S', 'D'];
+    return days[date.weekday - 1];
   }
 
   @override
   Widget build(BuildContext context) {
-    final entries = Provider.of<EmotionData>(context).allEntries;
-    final dailyMoodCounts = _countMoodOccurrencesToday(entries);
-    final weeklyMoodSpots = _generateMoodSpotsForPastDays(entries, 7);
-    final monthlyMoodSpots = _generateMoodSpotsForPastDays(entries, 30);
-    final textTheme = Theme.of(context).textTheme;
-
+    final emotionData = Provider.of<EmotionData>(context);
+    final entries = emotionData.allEntries;
+    
     return CupertinoPageScaffold(
-      navigationBar: CupertinoNavigationBar(
-        middle: Text('Statistiche', style: textTheme.titleLarge),
+      backgroundColor: CupertinoColors.systemGroupedBackground,
+      navigationBar: const CupertinoNavigationBar(
+        middle: Text('Statistiche'),
       ),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
+      child: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
           children: [
-            Text('Giornata', style: textTheme.titleMedium),
+            // 1. DISTRIBUZIONE DI OGGI
+            _buildSectionTitle('Distribuzione Oggi'),
+            _buildChartCard(
+              height: 280,
+              child: _buildPieChart(entries),
+            ),
             
-            if (dailyMoodCounts.isEmpty)
-              Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  'Nessuna emozione registrata oggi.',
-                  style: textTheme.bodyMedium,
-                ),
-              )
-            else
-              Column(
-                children: [
-                  SizedBox(
-                    height: 250,
-                    child: Stack(
-                      children: [
-                        PieChart(
-                          PieChartData(
-                            sections: _buildPieChartSections(dailyMoodCounts),
-                            sectionsSpace: 0,
-                            centerSpaceRadius: 60,
-                            startDegreeOffset: -90,
-                            borderData: FlBorderData(show: false),
-                            pieTouchData: PieTouchData(
-                              touchCallback: (FlTouchEvent event, pieTouchResponse) {
-                                if (pieTouchResponse == null || pieTouchResponse.touchedSection == null) return;
-                                final index = pieTouchResponse.touchedSection!.touchedSectionIndex;
-                                final moodKey = dailyMoodCounts.keys.elementAt(index);
-                                final localPosition = event is FlTapUpEvent ? event.localPosition : null;
+            const SizedBox(height: 32),
 
-                                if (localPosition != null) {
-                                  setState(() {
-                                    _touchedMood = moodKey;
-                                    _touchPosition = localPosition;
-                                  });
-
-                                  Future.delayed(const Duration(seconds: 2), () {
-                                    if (mounted) {
-                                      setState(() {
-                                        _touchedMood = null;
-                                        _touchPosition = null;
-                                      });
-                                    }
-                                  });
-                                }
-                              },
-                            ),
-                          ),
-                        ),
-                        if (_touchedMood != null && _touchPosition != null)
-                          Positioned(
-                            left: _touchPosition!.dx - 40,
-                            top: _touchPosition!.dy - 40,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: Colors.black87,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                'Emozione: ${_touchedMood![0].toUpperCase()}${_touchedMood!.substring(1)}',
-                                style: textTheme.bodySmall?.copyWith(color: Colors.white),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 8,
-                    runSpacing: 4,
-                    children: dailyMoodCounts.entries.map((entry) {
-                      return Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 12,
-                            height: 12,
-                            decoration: BoxDecoration(
-                              color: getColorForMood(entry.key),
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            '${entry.key[0].toUpperCase()}${entry.key.substring(1)}: ${entry.value}',
-                            style: textTheme.bodySmall,
-                          ),
-                        ],
-                      );
-                    }).toList(),
-                  ),
-                ],
-              ),
-
-            const SizedBox(height: 24),
-
-            Text('Ultimi 7 giorni', style: textTheme.titleMedium),
-            if (weeklyMoodSpots.isEmpty)
-              Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text('Nessun dato negli ultimi 7 giorni', style: textTheme.bodyMedium),
-              )
-            else
-              SizedBox(
-                height: 200,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: LineChart(_buildChartDataWithColors(weeklyMoodSpots, 7)),
-                ),
-              ),
-
-            const SizedBox(height: 24),
-
-            Text('Ultimo mese', style: textTheme.titleMedium),
-            if (monthlyMoodSpots.isEmpty)
-              Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text('Nessun dato negli ultimi 30 giorni', style: textTheme.bodyMedium),
-              )
-            else
-              SizedBox(
-                height: 200,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: LineChart(_buildChartDataWithColors(monthlyMoodSpots, 30)),
-                ),
-              ),
+            // 2. ANDAMENTO SETTIMANALE
+            _buildSectionTitle('Andamento ultimi 7 giorni'),
+            _buildChartCard(
+              height: 250,
+              child: LineChart(_buildLineChartData(entries)),
+            ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildSectionTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 4, bottom: 10),
+      child: Text(
+        title.toUpperCase(),
+        style: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: CupertinoColors.secondaryLabel,
+          letterSpacing: 0.5,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildChartCard({required double height, required Widget child}) {
+    return Container(
+      height: height,
+      padding: const EdgeInsets.fromLTRB(10, 20, 20, 10),
+      decoration: BoxDecoration(
+        color: CupertinoColors.tertiarySystemBackground.resolveFrom(context),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: CupertinoColors.systemGrey.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 5),
+          )
+        ],
+      ),
+      child: child,
+    );
+  }
+
+  LineChartData _buildLineChartData(List<EmotionEntry> entries) {
+    final now = DateTime.now();
+    List<DateTime> last7Days = List.generate(7, (i) => now.subtract(Duration(days: 6 - i)));
+    
+    List<FlSpot> spots = [];
+    for (int i = 0; i < 7; i++) {
+      final dayEntries = entries.where((e) => 
+        e.date.year == last7Days[i].year && 
+        e.date.month == last7Days[i].month && 
+        e.date.day == last7Days[i].day).toList();
+      
+      if (dayEntries.isNotEmpty) {
+        final avg = dayEntries.map((e) => _mapMoodToValue(e.primaryMood)).reduce((a, b) => a + b) / dayEntries.length;
+        spots.add(FlSpot(i.toDouble(), avg));
+      } else {
+        spots.add(FlSpot(i.toDouble(), 3)); 
+      }
+    }
+
+    return LineChartData(
+      lineTouchData: LineTouchData(
+        touchTooltipData: LineTouchTooltipData(
+          // Uso tooltipBgColor per compatibilità massima
+          tooltipBgColor: CupertinoColors.activeBlue,
+          tooltipRoundedRadius: 12,
+          tooltipPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          getTooltipItems: (List<LineBarSpot> touchedBarSpots) {
+            return touchedBarSpots.map((barSpot) {
+              final val = barSpot.y;
+              String emoji = '';
+              if (val >= 4.5) emoji = '😄';
+              else if (val >= 3.5) emoji = '🙂';
+              else if (val >= 2.5) emoji = '😐';
+              else if (val >= 1.5) emoji = '😔';
+              else emoji = '😭';
+
+              return LineTooltipItem(
+                '$emoji ${val.toStringAsFixed(1)}',
+                const TextStyle(
+                  color: CupertinoColors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              );
+            }).toList();
+          },
+        ),
+        handleBuiltInTouches: true,
+      ),
+      gridData: FlGridData(show: false),
+      borderData: FlBorderData(show: false),
+      titlesData: FlTitlesData(
+        rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        leftTitles: AxisTitles(
+          sideTitles: SideTitles(
+            showTitles: true,
+            interval: 1,
+            reservedSize: 35,
+            getTitlesWidget: (val, _) {
+              if (val == 1) return const Text('😭', style: TextStyle(fontSize: 18));
+              if (val == 3) return const Text('😐', style: TextStyle(fontSize: 18));
+              if (val == 5) return const Text('😄', style: TextStyle(fontSize: 18));
+              return const SizedBox();
+            },
+          ),
+        ),
+        bottomTitles: AxisTitles(
+          sideTitles: SideTitles(
+            showTitles: true,
+            getTitlesWidget: (val, _) {
+              int index = val.toInt();
+              if (index >= 0 && index < 7) {
+                return Padding(
+                  padding: const EdgeInsets.only(top: 8.0),
+                  child: Text(_getDayLabel(last7Days[index]), 
+                    style: const TextStyle(color: CupertinoColors.secondaryLabel, fontWeight: FontWeight.bold, fontSize: 12)),
+                );
+              }
+              return const SizedBox();
+            },
+          ),
+        ),
+      ),
+      lineBarsData: [
+        LineChartBarData(
+          spots: spots,
+          isCurved: true,
+          curveSmoothness: 0.35,
+          color: CupertinoColors.activeBlue,
+          barWidth: 5,
+          isStrokeCapRound: true,
+          dotData: FlDotData(
+            show: true,
+            getDotPainter: (spot, percent, barData, index) => FlDotCirclePainter(
+              radius: 6,
+              color: CupertinoColors.white,
+              strokeWidth: 3,
+              strokeColor: CupertinoColors.activeBlue,
+            ),
+          ),
+          belowBarData: BarAreaData(
+            show: true,
+            gradient: LinearGradient(
+              colors: [CupertinoColors.activeBlue.withOpacity(0.3), CupertinoColors.activeBlue.withOpacity(0.0)],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+            ),
+          ),
+        ),
+      ],
+      minX: 0,
+      maxX: 6,
+      minY: 1,
+      maxY: 5,
+    );
+  }
+
+  Widget _buildPieChart(List<EmotionEntry> entries) {
+    final now = DateTime.now();
+    final todayEntries = entries.where((e) => 
+      e.date.year == now.year && e.date.month == now.month && e.date.day == now.day).toList();
+
+    if (todayEntries.isEmpty) {
+      return const Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text('😶', style: TextStyle(fontSize: 40)),
+            SizedBox(height: 8),
+            Text('Nessun dato per oggi', style: TextStyle(color: CupertinoColors.secondaryLabel)),
+          ],
+        ),
+      );
+    }
+
+    Map<String, int> counts = {};
+    for (var e in todayEntries) {
+      counts[e.primaryMood] = (counts[e.primaryMood] ?? 0) + 1;
+    }
+
+    return PieChart(
+      PieChartData(
+        sectionsSpace: 3,
+        centerSpaceRadius: 40,
+        sections: counts.entries.map((entry) {
+          return PieChartSectionData(
+            color: getColorForMood(entry.key),
+            value: entry.value.toDouble(),
+            title: '${entry.value}',
+            radius: 60,
+            titleStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: CupertinoColors.white),
+          );
+        }).toList(),
       ),
     );
   }

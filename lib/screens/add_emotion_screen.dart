@@ -4,7 +4,8 @@ import '../models/emotion_entry.dart';
 import '../data/emotion_data.dart';
 
 class AddEmotionScreen extends StatefulWidget {
-  const AddEmotionScreen({super.key});
+  final DateTime selectedDate;
+  const AddEmotionScreen({super.key, required this.selectedDate});
 
   @override
   State<AddEmotionScreen> createState() => _AddEmotionScreenState();
@@ -71,20 +72,29 @@ class _AddEmotionScreenState extends State<AddEmotionScreen> {
     if (_selectedMood == null) {
       _showAlert('Seleziona uno stato d\'animo');
       return;
+    }
+
+    // Salviamo ESATTAMENTE sulla data passata, aggiungendo solo l'ora corrente
+    final now = DateTime.now();
+    final dateToSave = DateTime(
+      widget.selectedDate.year,
+      widget.selectedDate.month,
+      widget.selectedDate.day,
+      now.hour,
+      now.minute,
+    );
+
+    final entry = EmotionEntry(
+      date: dateToSave,
+      primaryMood: _selectedMood!,
+      secondaryEmotions: _secondaryEmotions,
+      sleepQuality: _sleepQuality,
+      description: _descriptionController.text,
+    );
+
+    Provider.of<EmotionData>(context, listen: false).addEntry(entry);
+    Navigator.pop(context);
   }
-
-  final entry = EmotionEntry(
-    date: DateTime.now(),
-    primaryMood: _selectedMood!,
-    secondaryEmotions: _secondaryEmotions,
-    sleepQuality: _sleepQuality,
-    description: _descriptionController.text,
-  );
-
-  Provider.of<EmotionData>(context, listen: false).addEntry(entry); // Modificato
-  Navigator.pop(context);
-
-}
 
   void _showSleepQualityPicker() {
     showCupertinoModalPopup(
@@ -134,10 +144,10 @@ class _AddEmotionScreenState extends State<AddEmotionScreen> {
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
-        middle: Text('Aggiungi Emozione'),
-         leading: CupertinoNavigationBarBackButton(
+        middle: const Text('Aggiungi Emozione'),
+        leading: CupertinoNavigationBarBackButton(
           onPressed: () => Navigator.of(context).pop(),
-  ),
+        ),
       ),
       child: SafeArea(
         child: SingleChildScrollView(
@@ -145,8 +155,8 @@ class _AddEmotionScreenState extends State<AddEmotionScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Come ti senti oggi?', style: TextStyle(fontSize: 18)),
-              const SizedBox(height: 8),
+              const Text('Come ti senti?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 16),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: _moods.map((mood) {
@@ -161,14 +171,13 @@ class _AddEmotionScreenState extends State<AddEmotionScreen> {
                       children: [
                         Text(
                           mood['emoji'],
-                          style: TextStyle(
-                            fontSize: 32,
-                            color: isSelected ? CupertinoColors.activeBlue : CupertinoColors.label,
-                          ),
+                          style: const TextStyle(fontSize: 40),
                         ),
+                        const SizedBox(height: 4),
                         Text(
                           mood['label'],
                           style: TextStyle(
+                            fontSize: 12,
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                             color: isSelected ? CupertinoColors.activeBlue : CupertinoColors.label,
                           ),
@@ -179,19 +188,22 @@ class _AddEmotionScreenState extends State<AddEmotionScreen> {
                 }).toList(),
               ),
               const SizedBox(height: 24),
-              const Text('Emozioni secondarie:', style: TextStyle(fontSize: 16)),
+              const Text('Emozioni secondarie:', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 8),
               Wrap(
                 children: _availableSecondaryEmotions.map(_buildSecondaryEmotionChip).toList(),
               ),
               const SizedBox(height: 24),
-              const Text('Come hai dormito?', style: TextStyle(fontSize: 16)),
+              const Text('Come hai dormito?', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 8),
               CupertinoButton(
                 color: CupertinoColors.systemGrey4,
                 onPressed: _showSleepQualityPicker,
-                child: Text(_sleepQuality),
+                child: Text(_sleepQuality, style: const TextStyle(color: CupertinoColors.black)),
               ),
               const SizedBox(height: 24),
-              const Text('Descrizione (opzionale)', style: TextStyle(fontSize: 16)),
+              const Text('Descrizione (opzionale)', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 8),
               CupertinoTextField(
                 controller: _descriptionController,
                 placeholder: 'Scrivi qualcosa...',
