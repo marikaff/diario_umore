@@ -2,8 +2,18 @@ import 'package:flutter/cupertino.dart';
 import 'calendar_screen.dart';
 import 'statistics_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+
+
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  // Aggiungiamo questa variabile per tracciare il giorno
+  DateTime _selectedDay = DateTime.now();
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +25,7 @@ class HomeScreen extends StatelessWidget {
             label: 'Calendario',
           ),
           BottomNavigationBarItem(
-            icon: Icon(CupertinoIcons.chart_bar),
+            icon: Icon(CupertinoIcons.person),  //! chart_bar invece di person quando rimetto statistics
             label: 'Statistiche',
           ),
         ],
@@ -23,11 +33,20 @@ class HomeScreen extends StatelessWidget {
       tabBuilder: (context, index) {
         switch (index) {
           case 0:
-            return const CupertinoPageScaffold(
-              navigationBar: CupertinoNavigationBar(middle: Text('Calendario')),
-              child: SafeArea(child: CalendarScreen()),
+            return CupertinoPageScaffold(
+              navigationBar: const CupertinoNavigationBar(middle: Text('Calendario')),
+              child: SafeArea(
+                child: CalendarScreen(
+                  onDayChanged: (day) {
+                    setState(() {
+                      _selectedDay = day;
+                    });
+                  },
+                ),
+              ),
             );
           case 1:
+
             return const CupertinoPageScaffold(
               navigationBar: CupertinoNavigationBar(middle: Text('Statistiche')),
               child: SafeArea(child: StatisticsScreen()),

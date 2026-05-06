@@ -6,7 +6,6 @@
 
 
 
-import 'package:diario_umore/screens/login_screen.dart';
 import 'package:flutter/cupertino.dart';
 import 'main_tab_scaffold.dart';
 import 'package:provider/provider.dart';

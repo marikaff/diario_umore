@@ -24,3 +24,14 @@ poi flutter run
 oppure collegare iphone
 open ios/Runner.xcworkspace                   
 e runnare da qua
+
+
+
+
+per aggiungerre logo
+-- ios/Runner/Assets.xcassets/AppIcon.appiconset/
+-- Aggiungi in pubspec.yaml:     flutter_icons:  (image_path: "assets/images/logo.png")
+
+-- eseguire     flutter pub get
+                flutter pub run flutter_launcher_icons
+    cosi genera lui il logo
