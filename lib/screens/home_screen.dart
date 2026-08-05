@@ -1,8 +1,10 @@
 import 'package:flutter/cupertino.dart';
+
 import 'calendar_screen.dart';
 import 'statistics_screen.dart';
-
-
+import 'add_emotion_screen.dart';
+import 'profile_screen.dart';
+import 'guide_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -12,48 +14,82 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  // Aggiungiamo questa variabile per tracciare il giorno
-  DateTime _selectedDay = DateTime.now();
 
   @override
   Widget build(BuildContext context) {
     return CupertinoTabScaffold(
       tabBar: CupertinoTabBar(
-        items: const [
-          BottomNavigationBarItem(
+        items: [
+          const BottomNavigationBarItem(
+            icon: Icon(CupertinoIcons.book),
+            label: 'Guida',
+          ),
+          const BottomNavigationBarItem(
             icon: Icon(CupertinoIcons.calendar),
             label: 'Calendario',
           ),
           BottomNavigationBarItem(
-            icon: Icon(CupertinoIcons.person),  //! chart_bar invece di person quando rimetto statistics
+            icon: Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: CupertinoColors.activeBlue.resolveFrom(context),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                CupertinoIcons.add,
+                color: CupertinoColors.white,
+                size: 22,
+              ),
+            ),
+            label: 'Aggiungi',
+          ),
+          const BottomNavigationBarItem(
+            icon: Icon(CupertinoIcons.chart_bar),
             label: 'Statistiche',
+          ),
+          const BottomNavigationBarItem(
+            icon: Icon(CupertinoIcons.person),
+            label: 'Profilo',
           ),
         ],
       ),
+
       tabBuilder: (context, index) {
+
         switch (index) {
+
           case 0:
+            return const GuideScreen();
+
+          case 1:
             return CupertinoPageScaffold(
-              navigationBar: const CupertinoNavigationBar(middle: Text('Calendario')),
+              navigationBar: const CupertinoNavigationBar(
+                middle: Text('Calendario'),
+              ),
               child: SafeArea(
                 child: CalendarScreen(
-                  onDayChanged: (day) {
-                    setState(() {
-                      _selectedDay = day;
-                    });
-                  },
+                  onDayChanged: (_) {},
                 ),
               ),
             );
-          case 1:
 
-            return const CupertinoPageScaffold(
-              navigationBar: CupertinoNavigationBar(middle: Text('Statistiche')),
-              child: SafeArea(child: StatisticsScreen()),
+          case 2:
+            return AddEmotionScreen(
+              selectedDate: DateTime.now(),
             );
+
+          case 3:
+            return const StatisticsScreen();
+
+          case 4:
+            return const ProfileScreen();
+
           default:
             return const CupertinoPageScaffold(
-              child: Center(child: Text('Errore: pagina non trovata')),
+              child: Center(
+                child: Text('Errore'),
+              ),
             );
         }
       },

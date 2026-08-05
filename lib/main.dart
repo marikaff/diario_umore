@@ -1,23 +1,10 @@
-// Avvia l'app: È il punto di ingresso che lancia l'interfaccia utente sul telefono.
-
-// Gestisce i dati: Configura il "Provider" per permettere a tutta l'app di ricordare e condividere le emozioni inserite.
-
-// Imposta lo stile: Definisce il look dell'app come un'app nativa iOS (stile Cupertino) e imposta la navigazione principale.
-
-
-
 import 'package:flutter/cupertino.dart';
-import 'main_tab_scaffold.dart';
-import 'package:provider/provider.dart';
-import 'package:diario_umore/data/emotion_data.dart';
+import 'screens/welcome_screen.dart';
+import 'theme/app_theme.dart';
 
-void main() {
-  runApp(
-    ChangeNotifierProvider(
-      create: (context) => EmotionData(),
-      child: const DiarioUmoreApp(),
-    ),
-  );
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const DiarioUmoreApp());
 }
 
 class DiarioUmoreApp extends StatelessWidget {
@@ -25,10 +12,27 @@ class DiarioUmoreApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const CupertinoApp(
-      title: 'Diario dell\'Umore',
-      home: MainTabScaffold(),
-      debugShowCheckedModeBanner: false,
+    return ValueListenableBuilder<int>(
+      valueListenable: themeNotifier,
+      builder: (context, themeIndex, _) {
+        // themeIndex: 0=sistema, 1=chiaro, 2=scuro
+        CupertinoThemeData theme;
+        if (themeIndex == 2) {
+          theme = AppTheme.dark;
+        } else if (themeIndex == 1) {
+          theme = AppTheme.light;
+        } else {
+          // sistema, quello del dispositivo
+          final isDark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+          theme = isDark ? AppTheme.dark : AppTheme.light;
+        }
+
+        return CupertinoApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme,
+          home: const WelcomeScreen(),
+        );
+      },
     );
   }
 }

@@ -54,7 +54,6 @@ class _MainTabScaffoldState extends State<MainTabScaffold> {
           },
         ),
         
-        // IL TASTO PIÙ INTELLIGENTE
         Positioned(
           bottom: 30, left: 0, right: 0,
           child: Center(
@@ -70,7 +69,7 @@ class _MainTabScaffoldState extends State<MainTabScaffold> {
                     CupertinoPageRoute(builder: (_) => AddEmotionScreen(selectedDate: now)),
                   );
                 } else {
-                  // SE NON È OGGI: Mostra l'errore carino
+                  // SE NON È OGGI: Mostra l'errore
                   _showError(selected.isAfter(today) 
                     ? "Non puoi inserire emozioni nel futuro!" 
                     : "Puoi inserire emozioni solo per la giornata di oggi.");
