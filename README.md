@@ -61,7 +61,7 @@ Tecnologia	Utilizzo
 Flutter	Framework per lo sviluppo dell’applicazione mobile
 Dart	Linguaggio di programmazione
 SQLite	Database locale per la persistenza dei dati
-Sqflite	Integrazione del database SQLite in Flutter
+Sqflite	Integrazione di SQLite in Flutter
 Provider	Gestione dello stato dell’applicazione
 TableCalendar	Visualizzazione del calendario emotivo
 FL Chart	Realizzazione di grafici e statistiche
